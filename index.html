@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CanastaCR — Comparativa de Precios</title>
+
+  <!-- ═══ PWA META TAGS ══════════════════════════════════════════════════════ -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1a7a4a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CanastaCR" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180x180.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png" />
+  <link rel="apple-touch-icon" sizes="120x120" href="icons/icon-120x120.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16x16.png" />
+  <meta name="msapplication-TileColor" content="#0d1f17" />
+  <meta name="msapplication-TileImage" content="icons/icon-144x144.png" />
+  <!-- ════════════════════════════════════════════════════════════════════════ -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary:        #1a7a4a;
+      --primary-bright: #22a060;
+      --primary-glow:   #2ecc71;
+      --primary-dim:    #145e38;
+      --primary-deep:   #0d3d25;
+
+      --bg:             #0d1f17;
+      --bg-card:        #122b1f;
+      --bg-panel:       #183527;
+      --bg-input:       #1e3d2e;
+
+      --border:         #1f4a34;
+      --border-primary: #1a7a4a;
+
+      --text:           #e8f5ee;
+      --text-dim:       #7db899;
+      --text-bright:    #ffffff;
+
+      --gold:           #f5c842;
+      --red:            #e05252;
+      --amber:          #f5a623;
+
+      --safe-top:    env(safe-area-inset-top,    0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left:   env(safe-area-inset-left,   0px);
+      --safe-right:  env(safe-area-inset-right,  0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(var(--safe-bottom) + 20px);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      min-height: 100dvh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, var(--primary-deep) 0%, var(--bg-card) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: calc(20px + var(--safe-top)) 24px 20px;
+      margin-top: calc(-1 * var(--safe-top));
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 44px; height: 44px;
+      background: var(--primary);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+
+    .logo-text h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(18px, 3vw, 22px);
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .logo-text p {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .header-meta {
+      text-align: right;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .header-meta strong {
+      display: block;
+      color: var(--primary-glow);
+      font-size: 13px;
+    }
+
+    /* ── Nav tabs ── */
+    .nav-tabs {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      padding: 14px 20px;
+      border: none;
+      background: none;
+      color: var(--text-dim);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      color: var(--primary-glow);
+      border-bottom-color: var(--primary-glow);
+    }
+
+    /* ── Main container ── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* ── Sections ── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── Stat cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--primary);
+    }
+
+    .stat-card.gold::before { background: var(--gold); }
+    .stat-card.red::before  { background: var(--red); }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 700;
+      color: var(--text-bright);
+      line-height: 1.2;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    .stat-badge {
+      display: inline-block;
+      background: var(--primary-deep);
+      color: var(--primary-glow);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* ── Panel / chart wrapper ── */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .panel-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-bright);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title span { font-size: 20px; }
+
+    /* ── Chart container ── */
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+    }
+
+    .chart-wrap-tall { height: 420px; }
+
+    /* ── Ranking list ── */
+    .ranking-list { list-style: none; }
+
+    .ranking-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ranking-item:last-child { border-bottom: none; }
+
+    .rank-pos {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    .rank-pos.first  { color: var(--gold); }
+    .rank-pos.second { color: #aaa; }
+    .rank-pos.third  { color: #c97a3a; }
+
+    .rank-name {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .rank-total {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      color: var(--text-bright);
+      font-size: 16px;
+    }
+
+    .rank-bar-wrap {
+      display: none;
+    }
+
+    .rank-diff {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .rank-diff.cheaper { color: var(--primary-glow); }
+    .rank-diff.pricier { color: var(--red); }
+
+    /* ── Table ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--bg-panel);
+      color: var(--text-dim);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .data-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .precio-badge {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      color: var(--primary-glow);
+    }
+
+    .min-precio { color: var(--gold) !important; }
+    .max-precio { color: var(--red) !important; }
+
+    /* ── Product selector ── */
+    .selector-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .select-styled {
+      flex: 1;
+      min-width: 200px;
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .select-styled:focus { border-color: var(--primary); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary:hover { background: var(--primary-bright); }
+
+    /* ── Loading ── */
+    .loader {
+      text-align: center;
+      padding: 48px;
+      color: var(--text-dim);
+    }
+
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary-glow);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: var(--text-dim);
+    }
+
+    .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+
+    /* ── Ahorro highlight ── */
+    .ahorro-banner {
+      background: linear-gradient(135deg, var(--primary-deep), var(--bg-panel));
+      border: 1px solid var(--primary);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ahorro-icon { font-size: 36px; flex-shrink: 0; }
+
+    .ahorro-text h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      color: var(--text-bright);
+      margin-bottom: 4px;
+    }
+
+    .ahorro-text p { font-size: 13px; color: var(--text-dim); }
+
+    .ahorro-amount {
+      margin-left: auto;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .ahorro-amount strong {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      color: var(--gold);
+    }
+
+    .ahorro-amount span { font-size: 12px; color: var(--text-dim); }
+
+    /* ── PWA install button ── */
+    #pwa-install-btn {
+      position: fixed;
+      bottom: calc(20px + var(--safe-bottom, 0px));
+      right: 20px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(26,122,74,0.5);
+      z-index: 1000;
+      font-family: inherit;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .container { padding: 16px 16px 60px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .chart-wrap { height: 260px; }
+      .chart-wrap-tall { height: 340px; }
+      .header-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .header-meta { text-align: left; }
+      .panel { padding: 16px; }
+      .ahorro-banner { flex-wrap: wrap; }
+      .ahorro-amount { margin-left: 0; text-align: left; }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 12px 12px 48px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat-card { padding: 14px; }
+      .ranking-item { grid-template-columns: 24px 1fr auto; }
+      .rank-diff { display: none; }
+      .data-table th:nth-child(n+4),
+      .data-table td:nth-child(n+4) { display: none; }
+      .selector-row { flex-direction: column; }
+      .select-styled { min-width: unset; width: 100%; }
+      .btn-primary { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">🛒</div>
+        <div class="logo-text">
+          <h1>CanastaCR</h1>
+          <p>Comparativa de precios — Costa Rica</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <strong id="ultima-actualizacion">—</strong>
+        Última actualización
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('resumen')">📊 Resumen</button>
+    <button class="nav-tab" onclick="showSection('canasta')">🧺 Canasta</button>
+    <button class="nav-tab" onclick="showSection('productos')">🔍 Por Producto</button>
+    <button class="nav-tab" onclick="showSection('historico')">📈 Histórico</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- ═══ SECCIÓN: RESUMEN ═══════════════════════════════════════════════ -->
+    <section id="sec-resumen" class="section active">
+
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card gold">
+          <div class="stat-label">🏆 Más económico</div>
+          <div class="stat-value" id="stat-mas-barato">—</div>
+          <div class="stat-badge" id="stat-total-ganador">₡ —</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">💸 Más caro</div>
+          <div class="stat-value" id="stat-mas-caro">—</div>
+          <div class="stat-badge" style="background:#3d1515;color:var(--red);" id="stat-total-perdedor">₡ —</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">📦 Productos</div>
+          <div class="stat-value">30</div>
+          <div class="stat-sub">canasta básica</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">🏪 Supermercados</div>
+          <div class="stat-value">7</div>
+          <div class="stat-sub">monitoreados</div>
+        </div>
+      </div>
+
+      <div id="ahorro-banner" class="ahorro-banner" style="display:none;">
+        <div class="ahorro-icon">💡</div>
+        <div class="ahorro-text">
+          <h3>Podés ahorrar comprando en <span id="ahorro-super">—</span></h3>
+          <p>vs el supermercado más caro de la semana</p>
+        </div>
+        <div class="ahorro-amount">
+          <strong id="ahorro-monto">₡ —</strong>
+          <span>en la canasta completa</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>🧺</span> Costo total de canasta por supermercado
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart-canasta"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>🏅</span> Ranking de precios
+        </div>
+        <ul class="ranking-list" id="ranking-list">
+          <li class="loader"><div class="spinner"></div>Cargando datos…</li>
+        </ul>
+      </div>
+
+    </section>
+
+    <!-- ═══ SECCIÓN: CANASTA ═══════════════════════════════════════════════ -->
+    <section id="sec-canasta" class="section">
+      <div class="panel">
+        <div class="panel-title">
+          <span>🔄</span> Comparativa detallada — todos los productos
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="tabla-canasta">
+            <thead id="tabla-canasta-head"></thead>
+            <tbody id="tabla-canasta-body">
+              <tr><td colspan="10" class="loader"><div class="spinner"></div>Cargando…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECCIÓN: POR PRODUCTO ═════════════════════════════════════════ -->
+    <section id="sec-productos" class="section">
+      <div class="panel">
+        <div class="panel-title"><span>🔍</span> Comparar un producto</div>
+        <div class="selector-row">
+          <select class="select-styled" id="select-producto">
+            <option value="">Seleccioná un producto…</option>
+          </select>
+          <button class="btn-primary" onclick="cargarProducto()">Ver comparativa</button>
+        </div>
+        <div id="producto-resultado">
+          <div class="empty-state">
+            <div class="icon">🥦</div>
+            <p>Elegí un producto para ver la comparativa de precios entre supermercados</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECCIÓN: HISTÓRICO ════════════════════════════════════════════ -->
+    <section id="sec-historico" class="section">
+      <div class="panel">
+        <div class="panel-title"><span>📈</span> Evolución de precio</div>
+        <div class="selector-row">
+          <select class="select-styled" id="select-historico-producto">
+            <option value="">Seleccioná un producto…</option>
+          </select>
+          <select class="select-styled" id="select-historico-super" style="max-width:200px;">
+            <option value="">Todos los supermercados</option>
+          </select>
+          <button class="btn-primary" onclick="cargarHistorico()">Ver histórico</button>
+        </div>
+        <div class="chart-wrap-tall">
+          <canvas id="chart-historico"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <button id="pwa-install-btn" hidden onclick="pwaInstall()">📲 Instalar app</button>
+
+  <script>
+    // ─── Config ──────────────────────────────────────────────────────────────
+    const API_URL = 'https://canastacr-dashboard-api.onrender.com'; // ← reemplazá con tu URL de Render
+
+    const SUPERMERCADOS = [
+      'Automercado','Perimercado','MásxMenos','Walmart','Fresh','Palí','MaxiPalí'
+    ];
+
+    const COLORES_SUPER = {
+      'Automercado': '#1a7a4a',
+      'Perimercado': '#2196f3',
+      'MásxMenos':   '#ff9800',
+      'Walmart':     '#0071ce',
+      'Fresh':       '#4caf50',
+      'Palí':        '#e53935',
+      'MaxiPalí':    '#c62828',
+    };
+
+    const PRODUCTOS = [
+      'Arroz (1 kg)','Frijoles negros (1 kg)','Aceite vegetal (1 L)',
+      'Azúcar blanca (1 kg)','Sal (500 g)','Harina de trigo (1 kg)',
+      'Leche pasteurizada (1 L)','Huevos (cartón 30 und)','Pollo entero (1 kg)',
+      'Carne molida (1 kg)','Atún en lata (185 g)','Sardinas en lata (425 g)',
+      'Pasta spaghetti (500 g)','Salsa de tomate (400 g)','Pan de molde (450 g)',
+      'Café molido (250 g)','Jabón de lavar (200 g)','Detergente (1 kg)',
+      'Papel higiénico (4 rollos)','Mantequilla (200 g)','Queso blanco (250 g)',
+      'Crema dulce (200 ml)','Fideo (500 g)','Avena (400 g)',
+      'Plátanos (1 kg)','Papas (1 kg)','Cebolla (1 kg)',
+      'Tomates (1 kg)','Zanahorias (1 kg)','Chile dulce (500 g)',
+    ];
+
+    // ─── Estado ───────────────────────────────────────────────────────────────
+    let comparacionData = null;
+    let chartCanasta = null;
+    let chartHistorico = null;
+
+    // ─── Navegación ───────────────────────────────────────────────────────────
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('sec-' + id).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    // ─── Formato moneda CRC ───────────────────────────────────────────────────
+    function formatCRC(n) {
+      return '₡' + Math.round(n).toLocaleString('es-CR');
+    }
+
+    // ─── Fetch con manejo de errores ──────────────────────────────────────────
+    async function apiFetch(path) {
+      const res = await fetch(API_URL + path);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    // ─── Inicialización ───────────────────────────────────────────────────────
+    async function init() {
+      poblarSelects();
+      await cargarComparacion();
+    }
+
+    function poblarSelects() {
+      const opts = PRODUCTOS.map(p => `<option value="${p}">${p}</option>`).join('');
+      document.getElementById('select-producto').innerHTML =
+        '<option value="">Seleccioná un producto…</option>' + opts;
+      document.getElementById('select-historico-producto').innerHTML =
+        '<option value="">Seleccioná un producto…</option>' + opts;
+
+      const superOpts = SUPERMERCADOS.map(s => `<option value="${s}">${s}</option>`).join('');
+      document.getElementById('select-historico-super').innerHTML =
+        '<option value="">Todos los supermercados</option>' + superOpts;
+    }
+
+    // ─── Cargar comparación de canasta ────────────────────────────────────────
+    async function cargarComparacion() {
+      try {
+        const data = await apiFetch('/canasta/comparacion');
+        comparacionData = data.comparacion;
+
+        if (!comparacionData || comparacionData.length === 0) {
+          document.getElementById('ranking-list').innerHTML =
+            '<li class="empty-state"><div class="icon">📭</div><p>Sin datos aún. Comenzá a registrar precios con la app de recolección.</p></li>';
+          return;
+        }
+
+        renderResumen(comparacionData);
+        renderRanking(comparacionData);
+        renderChartCanasta(comparacionData);
+        renderTablaCanasta();
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById('ranking-list').innerHTML =
+          `<li class="empty-state"><div class="icon">⚠️</div><p>No se pudo conectar con la API. Verificá que el backend esté desplegado.</p></li>`;
+      }
+    }
+
+    function renderResumen(data) {
+      const ganador = data[0];
+      const perdedor = data[data.length - 1];
+      const ahorro = perdedor.total - ganador.total;
+
+      document.getElementById('stat-mas-barato').textContent = ganador.supermercado;
+      document.getElementById('stat-total-ganador').textContent = formatCRC(ganador.total);
+      document.getElementById('stat-mas-caro').textContent = perdedor.supermercado;
+      document.getElementById('stat-total-perdedor').textContent = formatCRC(perdedor.total);
+
+      // Ultima actualización
+      const fechas = data.flatMap(d => d.desglose.map(x => x.fecha)).filter(Boolean);
+      if (fechas.length) {
+        const ultima = new Date(Math.max(...fechas.map(f => new Date(f))));
+        document.getElementById('ultima-actualizacion').textContent =
+          ultima.toLocaleDateString('es-CR', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      // Banner de ahorro
+      if (ahorro > 0) {
+        document.getElementById('ahorro-super').textContent = ganador.supermercado;
+        document.getElementById('ahorro-monto').textContent = formatCRC(ahorro);
+        document.getElementById('ahorro-banner').style.display = 'flex';
+      }
+    }
+
+    function renderRanking(data) {
+      const items = data.map((d, i) => {
+        const base = data[0].total;
+        const diff = d.total - base;
+        const diffTxt = i === 0
+          ? '<span class="rank-diff cheaper">más económico</span>'
+          : `<span class="rank-diff pricier">+${formatCRC(diff)}</span>`;
+
+        const posClass = i === 0 ? 'first' : i === 1 ? 'second' : i === 2 ? 'third' : '';
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+
+        return `
+          <li class="ranking-item">
+            <span class="rank-pos ${posClass}">${medal}</span>
+            <span class="rank-name">${d.supermercado}
+              <small style="display:block;font-size:11px;color:var(--text-dim);">${d.productos_cubiertos}/${d.total_productos} prods.</small>
+            </span>
+            <span class="rank-total">${formatCRC(d.total)}</span>
+            ${diffTxt}
+          </li>`;
+      }).join('');
+
+      document.getElementById('ranking-list').innerHTML = items;
+    }
+
+    function renderChartCanasta(data) {
+      const ctx = document.getElementById('chart-canasta').getContext('2d');
+      if (chartCanasta) chartCanasta.destroy();
+
+      const labels = data.map(d => d.supermercado);
+      const totales = data.map(d => Math.round(d.total));
+      const colors = labels.map(s => COLORES_SUPER[s] || '#888');
+
+      chartCanasta = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Costo total canasta (₡)',
+            data: totales,
+            backgroundColor: colors.map(c => c + 'cc'),
+            borderColor: colors,
+            borderWidth: 2,
+            borderRadius: 8,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => formatCRC(ctx.parsed.y)
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#7db899', font: { size: 12 } },
+              grid: { color: '#1f4a3430' }
+            },
+            y: {
+              ticks: {
+                color: '#7db899',
+                font: { size: 12 },
+                callback: v => '₡' + v.toLocaleString('es-CR')
+              },
+              grid: { color: '#1f4a3430' }
+            }
+          }
+        }
+      });
+    }
+
+    // ─── Tabla canasta ────────────────────────────────────────────────────────
+    async function renderTablaCanasta() {
+      try {
+        const data = await apiFetch('/precios/recientes');
+        const precios = data.precios;
+
+        if (!precios || precios.length === 0) {
+          document.getElementById('tabla-canasta-body').innerHTML =
+            '<tr><td colspan="10" class="empty-state"><div class="icon">📭</div>Sin datos</td></tr>';
+          return;
+        }
+
+        // Organizar: mapa producto → { super: precio }
+        const mapa = {};
+        for (const row of precios) {
+          if (!mapa[row.producto]) mapa[row.producto] = {};
+          mapa[row.producto][row.supermercado] = row.precio;
+        }
+
+        // Headers con supermercados presentes
+        const supersPresentes = [...new Set(precios.map(p => p.supermercado))];
+
+        const thead = `<tr>
+          <th>Producto</th>
+          ${supersPresentes.map(s => `<th>${s}</th>`).join('')}
+          <th>Min</th><th>Max</th>
+        </tr>`;
+        document.getElementById('tabla-canasta-head').innerHTML = thead;
+
+        const rows = PRODUCTOS.map(prod => {
+          const row = mapa[prod] || {};
+          const vals = supersPresentes.map(s => row[s]).filter(v => v !== undefined);
+          const min = vals.length ? Math.min(...vals) : null;
+          const max = vals.length ? Math.max(...vals) : null;
+
+          const cells = supersPresentes.map(s => {
+            if (row[s] === undefined) return '<td style="color:var(--text-dim)">—</td>';
+            const cls = row[s] === min ? 'min-precio' : row[s] === max ? 'max-precio' : '';
+            return `<td class="precio-badge ${cls}">${formatCRC(row[s])}</td>`;
+          }).join('');
+
+          return `<tr>
+            <td style="font-weight:500;">${prod}</td>
+            ${cells}
+            <td style="color:var(--gold);font-weight:600;">${min !== null ? formatCRC(min) : '—'}</td>
+            <td style="color:var(--red);font-weight:600;">${max !== null ? formatCRC(max) : '—'}</td>
+          </tr>`;
+        }).join('');
+
+        document.getElementById('tabla-canasta-body').innerHTML = rows;
+
+      } catch (err) {
+        document.getElementById('tabla-canasta-body').innerHTML =
+          '<tr><td colspan="10" class="empty-state">Error cargando datos</td></tr>';
+      }
+    }
+
+    // ─── Comparativa por producto ─────────────────────────────────────────────
+    async function cargarProducto() {
+      const prod = document.getElementById('select-producto').value;
+      if (!prod) return;
+
+      const container = document.getElementById('producto-resultado');
+      container.innerHTML = '<div class="loader"><div class="spinner"></div>Cargando…</div>';
+
+      try {
+        const data = await apiFetch(`/precios/recientes?supermercado=`);
+        const todo = await apiFetch('/precios/recientes');
+        const precios = todo.precios.filter(p => p.producto === prod);
+
+        if (precios.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="icon">📭</div>
+              <p>No hay datos para "${prod}" aún</p>
+            </div>`;
+          return;
+        }
+
+        const sorted = [...precios].sort((a, b) => a.precio - b.precio);
+        const min = sorted[0].precio;
+        const max = sorted[sorted.length - 1].precio;
+
+        const rows = sorted.map((p, i) => {
+          const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+          const cls = i === 0 ? 'min-precio' : i === sorted.length - 1 ? 'max-precio' : '';
+          return `<tr>
+            <td>${medal}</td>
+            <td style="font-weight:500;">${p.supermercado}</td>
+            <td class="precio-badge ${cls}">${formatCRC(p.precio)}</td>
+            <td style="color:var(--text-dim);font-size:12px;">
+              ${i === 0 ? '✅ más barato' : `+${formatCRC(p.precio - min)} vs mínimo`}
+            </td>
+          </tr>`;
+        }).join('');
+
+        container.innerHTML = `
+          <div style="margin-bottom:16px;display:flex;gap:16px;flex-wrap:wrap;">
+            <div class="stat-card gold" style="flex:1;min-width:140px;padding:14px;">
+              <div class="stat-label">Mínimo</div>
+              <div class="stat-value" style="font-size:20px;">${formatCRC(min)}</div>
+              <div class="stat-sub">${sorted[0].supermercado}</div>
+            </div>
+            <div class="stat-card red" style="flex:1;min-width:140px;padding:14px;">
+              <div class="stat-label">Máximo</div>
+              <div class="stat-value" style="font-size:20px;">${formatCRC(max)}</div>
+              <div class="stat-sub">${sorted[sorted.length - 1].supermercado}</div>
+            </div>
+            <div class="stat-card" style="flex:1;min-width:140px;padding:14px;">
+              <div class="stat-label">Diferencia</div>
+              <div class="stat-value" style="font-size:20px;">${formatCRC(max - min)}</div>
+              <div class="stat-sub">${(((max - min) / min) * 100).toFixed(1)}% variación</div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>Supermercado</th><th>Precio</th><th>Diferencia</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Error al cargar datos</p></div>`;
+      }
+    }
+
+    // ─── Histórico ────────────────────────────────────────────────────────────
+    async function cargarHistorico() {
+      const prod = document.getElementById('select-historico-producto').value;
+      const sup  = document.getElementById('select-historico-super').value;
+      if (!prod) return;
+
+      const ctx = document.getElementById('chart-historico').getContext('2d');
+      if (chartHistorico) chartHistorico.destroy();
+
+      try {
+        const url = `/precios/historico?producto=${encodeURIComponent(prod)}${sup ? '&supermercado=' + encodeURIComponent(sup) : ''}`;
+        const data = await apiFetch(url);
+        const hist = data.historico;
+
+        if (!hist || hist.length === 0) {
+          ctx.clearRect(0, 0, 600, 420);
+          return;
+        }
+
+        // Agrupar por supermercado
+        const grupos = {};
+        for (const row of hist) {
+          if (!grupos[row.supermercado]) grupos[row.supermercado] = [];
+          grupos[row.supermercado].push({ x: row.fecha_registro, y: row.precio });
+        }
+
+        const datasets = Object.entries(grupos).map(([name, puntos]) => ({
+          label: name,
+          data: puntos.sort((a, b) => new Date(a.x) - new Date(b.x)),
+          borderColor: COLORES_SUPER[name] || '#888',
+          backgroundColor: (COLORES_SUPER[name] || '#888') + '20',
+          tension: 0.3,
+          fill: false,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+        }));
+
+        chartHistorico = new Chart(ctx, {
+          type: 'line',
+          data: { datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            parsing: { xAxisKey: 'x', yAxisKey: 'y' },
+            plugins: {
+              legend: {
+                labels: { color: '#7db899', font: { size: 12 } }
+              },
+              tooltip: {
+                callbacks: {
+                  label: c => `${c.dataset.label}: ${formatCRC(c.parsed.y)}`,
+                  title: items => new Date(items[0].parsed.x).toLocaleDateString('es-CR'),
+                }
+              }
+            },
+            scales: {
+              x: {
+                type: 'time',
+                time: { unit: 'day', displayFormats: { day: 'dd MMM' } },
+                ticks: { color: '#7db899' },
+                grid: { color: '#1f4a3430' }
+              },
+              y: {
+                ticks: {
+                  color: '#7db899',
+                  callback: v => '₡' + v.toLocaleString('es-CR')
+                },
+                grid: { color: '#1f4a3430' }
+              }
+            }
+          }
+        });
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // ─── PWA Install ──────────────────────────────────────────────────────────
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('pwa-install-btn').hidden = false;
+    });
+
+    function pwaInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        document.getElementById('pwa-install-btn').hidden = true;
+      });
+    }
+
+    // ─── Service Worker ───────────────────────────────────────────────────────
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(console.error);
+    }
+
+    // ─── Boot ─────────────────────────────────────────────────────────────────
+    init();
+  </script>
+</body>
+</html>
